@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice AI Agent</title>
+  <script>
+    // Apply the saved theme before the page paints, so it never flashes the wrong colors
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";
+  </script>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="state-idle">
+  <div class="layout">
+
+    <!-- 20%: left menu -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-name">Voice AI Agent</span>
+      </div>
+
+      <button class="new-chat" id="clearButton" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+        New chat
+      </button>
+
+      <nav class="menu">
+        <p class="menu-label">Mode</p>
+        <div class="mode-grid" id="modeGrid" role="group" aria-label="Assistant mode"></div>
+        <p class="mode-desc" id="modeDesc"></p>
+
+        <p class="menu-label">Voice</p>
+        <div class="voice-toggle" role="group" aria-label="Voice type">
+          <button type="button" data-gender="female">Female</button>
+          <button type="button" data-gender="male">Male</button>
+        </div>
+        <select class="voice-select" id="voiceSelect" aria-label="Choose a voice"></select>
+        <p class="voice-hint" id="voiceHint" hidden>Only robotic voices found. Edge has the most natural ones.</p>
+
+        <p class="menu-label">Voice speed</p>
+        <div class="speed">
+          <input type="range" id="speedSlider" min="0.6" max="1.6" step="0.1" value="1" aria-label="Voice speed">
+          <span id="speedValue">1.0x</span>
+        </div>
+
+        <p class="menu-label">Volume</p>
+        <div class="volume" id="volumeControl" data-level="high">
+          <button class="mute" id="muteButton" type="button" aria-label="Mute">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="speaker" d="M4 9v6h4l5 4V5L8 9z"/>
+              <path class="wave-1" d="M16 9a4 4 0 0 1 0 6"/>
+              <path class="wave-2" d="M18.5 6.5a7.5 7.5 0 0 1 0 11"/>
+              <path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/>
+            </svg>
+          </button>
+          <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+          <span id="volumeValue">100%</span>
+        </div>
+
+        <p class="menu-label">Theme</p>
+        <div class="regulator" id="regulator">
+          <button class="reg-option" type="button" data-theme-option="dark" aria-label="Dark theme" title="Dark">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
+          </button>
+          <button class="reg-option" type="button" data-theme-option="light" aria-label="Light theme" title="Light">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.5"/>
+              <g stroke-width="2" stroke-linecap="round">
+                <path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/>
+              </g>
+            </svg>
+          </button>
+          <button class="reg-option" type="button" data-theme-option="pink" aria-label="Cherry blossom theme" title="Cherry blossom">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <g class="petals">
+                <path d="M12 11c-2.2-1.6-3.4-4.6-1.8-7.2.6.9 1.2 1.2 1.8.6.6.6 1.2.3 1.8-.6 1.6 2.6.4 5.6-1.8 7.2z"/>
+                <path d="M12 11c-2.2-1.6-3.4-4.6-1.8-7.2.6.9 1.2 1.2 1.8.6.6.6 1.2.3 1.8-.6 1.6 2.6.4 5.6-1.8 7.2z" transform="rotate(72 12 12)"/>
+                <path d="M12 11c-2.2-1.6-3.4-4.6-1.8-7.2.6.9 1.2 1.2 1.8.6.6.6 1.2.3 1.8-.6 1.6 2.6.4 5.6-1.8 7.2z" transform="rotate(144 12 12)"/>
+                <path d="M12 11c-2.2-1.6-3.4-4.6-1.8-7.2.6.9 1.2 1.2 1.8.6.6.6 1.2.3 1.8-.6 1.6 2.6.4 5.6-1.8 7.2z" transform="rotate(216 12 12)"/>
+                <path d="M12 11c-2.2-1.6-3.4-4.6-1.8-7.2.6.9 1.2 1.2 1.8.6.6.6 1.2.3 1.8-.6 1.6 2.6.4 5.6-1.8 7.2z" transform="rotate(288 12 12)"/>
+              </g>
+              <circle class="blossom-center" cx="12" cy="12" r="1.8"/>
+            </svg>
+          </button>
+
+          <button class="knob" id="themeKnob" type="button" aria-label="Turn to change theme">
+            <span class="knob-pointer"></span>
+          </button>
+        </div>
+      </nav>
+
+      <footer class="sidebar-footer">
+        <span class="online-dot"></span>
+        <span id="modelInfo">Connecting...</span>
+      </footer>
+    </aside>
+
+    <main class="main">
+      <!-- 30%: top tile with the mic -->
+      <section class="tile">
+        <div class="orb-wrap">
+          <span class="ring ring-1"></span>
+          <span class="ring ring-2"></span>
+          <button class="orb" id="micButton" type="button" aria-label="Start talking">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
+            </svg>
+          </button>
+          <!-- Current mode icon, beside the mic -->
+          <span class="mode-badge" id="modeBadge">
+            <svg viewBox="0 0 24 24" aria-hidden="true" id="modeBadgeIcon"></svg>
+          </span>
+        </div>
+        <div class="tile-text">
+          <p class="mode-name" id="modeName"></p>
+          <div class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <p class="status" id="status">Tap the mic and start talking</p>
+        </div>
+      </section>
+
+      <!-- 70%: conversation -->
+      <section class="chat-panel">
+        <div class="chat" id="chat" aria-live="polite">
+          <div class="empty" id="emptyState">
+            <p class="empty-title" id="emptyTitle">Ask me anything</p>
+            <p class="empty-sub" id="emptySub">Tap the mic and speak, or type a message below.</p>
+          </div>
+        </div>
+
+        <!-- Documentation mode: what you dictate is written here -->
+        <div class="doc-view" id="docView" hidden>
+          <div class="doc-toolbar">
+            <span class="doc-count" id="docCount">0 words</span>
+            <button type="button" id="docTidy" title="Fix punctuation and add headings with AI">Tidy up</button>
+            <button type="button" id="docUndo" hidden>Undo tidy</button>
+            <button type="button" id="docCopy">Copy</button>
+            <button type="button" id="docTxt">Save .txt</button>
+            <button type="button" id="docMd">Save .md</button>
+            <button type="button" id="docClear" class="danger">Clear</button>
+          </div>
+          <textarea id="docEditor" spellcheck="true" aria-label="Your document"
+            placeholder="Tap the mic and start speaking. Your words appear here. Say &quot;new line&quot; or &quot;new paragraph&quot; to break the text. You can also type and edit here."></textarea>
+          <p class="doc-interim" id="docInterim" aria-live="polite"></p>
+        </div>
+
+        <form class="composer" id="textForm">
+          <input id="textInput" type="text" placeholder="Type a message..." autocomplete="off" maxlength="2000">
+          <button type="submit" aria-label="Send">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+          </button>
+        </form>
+      </section>
+    </main>
+
+  </div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
