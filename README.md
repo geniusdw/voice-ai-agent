@@ -1,11 +1,32 @@
 # Voice AI Agent
 
-Talk to an LLM in your browser. Your speech becomes text, Gemini answers (using your own documents when they're relevant), and the answer is spoken back.
+Talk to an LLM in your browser. Your speech becomes text, Gemini answers (using your own documents when they're relevant), and the answer is spoken back. Eight modes change how it answers, from caring chats to mock interviews to hands-free dictation.
+
+![Voice AI Agent in Logical mode, answering from the knowledge base with sources](docs/images/chat-dark.png)
+
+| Teacher mode (light theme) | Documentation mode (pink theme) |
+|---|---|
+| ![Teacher mode explaining recursion](docs/images/teacher-light.png) | ![Documentation mode with a tidied-up document](docs/images/documentation-pink.png) |
+
+## Features
+
+- **Voice in, voice out:** speech recognition and natural-sounding voices in the browser, with female/male voices, speed and volume controls
+- **8 modes:** Chatting, Logical, Philosophical, Teacher, Interviewer, Language partner, Quick answer and Documentation, each with its own icon beside the mic
+- **RAG:** answers from your own `.txt` / `.md` / `.pdf` files and shows which files it used
+- **Documentation mode:** non-stop dictation, AI "Tidy up", copy, and save as `.txt` / `.md`
+- **Three themes:** dark, light and cherry-blossom pink, switched with a fan-regulator dial
+- **Reliable on the free tier:** falls back to other Gemini models when one hits its limit
+
+## How it works
+
+![Workflow diagram](docs/images/workflow.png)
 
 ```
-User speaks -> Browser STT (Web Speech API) -> /api/chat (Python/Flask) -> RAG: find matching notes -> Gemini API
-User hears  <- Browser TTS (SpeechSynthesis) <- reply text + sources <-------------------------------------'
+User speaks -> Browser STT (Web Speech API) -> /api/chat (Python/Flask) -> mode prompt + RAG notes -> Gemini API
+User hears  <- Browser TTS (SpeechSynthesis) <- reply text + sources <----------------------------------------'
 ```
+
+The diagram's source is [docs/workflow.html](docs/workflow.html).
 
 ## Folder structure
 
@@ -65,6 +86,9 @@ VoiceAIAgent/
 │       ├── volumeMenu.js     #   volume slider and mute
 │       ├── theme.js          #   dark / light / pink dial
 │       └── ui.js             #   updates the page
+├── docs/
+│   ├── images/               # Screenshots and the workflow diagram used in this README
+│   └── workflow.html         # Source of the workflow diagram
 ├── .env.example
 ├── requirements.txt
 └── vercel.json               # Sends /api/* to api/index.py on Vercel

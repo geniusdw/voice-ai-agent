@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Voice AI Agent - Workflow</title>
+<!-- Source of docs/images/workflow.png. Open in a browser to view; re-render with headless Edge to update the PNG. -->
+<style>
+  body { margin: 0; background: #ffffff; font-family: "Segoe UI", system-ui, sans-serif; color: #1f2937; }
+  header { padding: 36px 70px 0; }
+  h1 { margin: 0 0 10px; font-size: 34px; }
+  p { margin: 0; max-width: 1060px; font-size: 16px; line-height: 1.55; color: #4b5563; }
+  svg text { font-family: "Segoe UI", system-ui, sans-serif; }
+  .title { font-size: 16px; font-weight: 700; fill: #111827; }
+  .sub { font-size: 13px; fill: #374151; }
+  .label { font-size: 12.5px; fill: #4b5563; font-weight: 600; }
+  .group { font-size: 14px; font-weight: 700; fill: #6b7280; }
+  .line { stroke: #4b5563; stroke-width: 2; fill: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Voice AI Agent — Workflow</h1>
+  <p>The browser turns your speech into text. The Python backend picks the prompt for the current mode and runs RAG:
+    it embeds the question, finds the 3 most similar chunks of your documents in data/index.json, and adds them to the
+    prompt. Gemini writes the reply and the browser speaks it back. The index is built offline from the knowledge/ folder.</p>
+</header>
+
+<svg width="1320" height="1020" viewBox="0 0 1320 1020" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#4b5563"/>
+    </marker>
+  </defs>
+
+  <!-- Groups -->
+  <rect x="646" y="26" width="632" height="138" rx="14" fill="none" stroke="#fdba74" stroke-width="2" stroke-dasharray="8 6"/>
+  <text class="group" x="662" y="18">Offline: run when documents change</text>
+  <rect x="30" y="800" width="1200" height="200" rx="14" fill="#f9fafb" stroke="#d1d5db" stroke-width="2" stroke-dasharray="8 6"/>
+  <text class="group" x="50" y="832">Hosting (Vercel)</text>
+
+  <!-- Boxes: [x, y, w, h], fill, stroke, title, subtitle -->
+  <g id="boxes"></g>
+
+  <!-- Arrows -->
+  <path class="line" d="M250 500H346" marker-end="url(#arrow)"/>
+  <path class="line" d="M570 500H666" marker-end="url(#arrow)"/>
+  <text class="label" x="618" y="490" text-anchor="middle">transcript</text>
+
+  <path class="line" d="M914 500H1006" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="label" x="960" y="488" text-anchor="middle">prompt + notes</text>
+  <text class="label" x="960" y="522" text-anchor="middle">reply</text>
+
+  <path class="line" d="M790 550V636" marker-end="url(#arrow)"/>
+  <text class="label" x="800" y="598">reply text</text>
+  <path class="line" d="M670 690H574" marker-end="url(#arrow)"/>
+  <text class="label" x="622" y="680" text-anchor="middle">speak</text>
+
+  <path class="line" d="M910 95H1050" marker-end="url(#arrow)"/>
+  <text class="label" x="980" y="85" text-anchor="middle">120-word chunks</text>
+  <path class="line" d="M1154 140V212" marker-end="url(#arrow)"/>
+  <text class="label" x="1164" y="182">embed</text>
+  <path class="line" d="M1054 261H914" marker-end="url(#arrow)"/>
+  <text class="label" x="984" y="251" text-anchor="middle">cosine similarity</text>
+  <path class="line" d="M790 310V446" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="label" x="800" y="384">question / top 3 notes</text>
+
+  <path class="line" d="M460 306L700 446" marker-end="url(#arrow)"/>
+  <text class="label" x="540" y="378" text-anchor="end">mode prompt</text>
+
+  <path class="line" d="M330 910H386" marker-end="url(#arrow)"/>
+  <text class="label" x="358" y="896" text-anchor="middle">/api/*</text>
+  <text class="sub" x="730" y="905">public/ is served as static files;</text>
+  <text class="sub" x="730" y="925">/api/* goes to api/index.py.</text>
+  <text class="sub" x="730" y="945">GEMINI_API_KEY lives in Vercel env vars.</text>
+
+  <script>
+    const boxes = [
+      // x, y, w, h, fill, stroke, title, subtitle, shape
+      [70, 450, 180, 100, "#dbeafe", "#3b82f6", "User", "speaks into the mic"],
+      [350, 450, 220, 100, "#dcfce7", "#22c55e", "Browser", "Web Speech API (STT)"],
+      [670, 450, 240, 100, "#fef9c3", "#eab308", "Backend (Python/Flask)", "holds the Gemini API key"],
+      [1010, 450, 200, 100, "#ede9fe", "#8b5cf6", "Gemini API", "flash-lite + fallbacks"],
+      [670, 640, 240, 100, "#dcfce7", "#22c55e", "Browser", "SpeechSynthesis (TTS)"],
+      [350, 640, 220, 100, "#dbeafe", "#3b82f6", "User", "hears the reply"],
+      [350, 216, 220, 90, "#e0e7ff", "#6366f1", "8 modes", "backend/modes/*.py"],
+      [670, 50, 240, 90, "#ffedd5", "#f97316", "knowledge/", ".txt .md .pdf files", "doc"],
+      [1054, 50, 200, 90, "#ffedd5", "#f97316", "build_index.py", "chunk + embed"],
+      [1054, 216, 200, 90, "#ffedd5", "#f97316", "data/index.json", "chunks + vectors", "db"],
+      [670, 216, 240, 90, "#ffedd5", "#f97316", "RAG retriever", "embed question, top 3"],
+      [70, 860, 260, 100, "#f3f4f6", "#9ca3af", "Frontend", "HTML / CSS / JS"],
+      [390, 860, 300, 100, "#f3f4f6", "#9ca3af", "Serverless function", "Python backend + index.json"],
+    ];
+    const NS = "http://www.w3.org/2000/svg";
+    const group = document.getElementById("boxes");
+    function el(tag, attrs, text) {
+      const node = document.createElementNS(NS, tag);
+      for (const key in attrs) node.setAttribute(key, attrs[key]);
+      if (text) node.textContent = text;
+      group.appendChild(node);
+    }
+    for (const [x, y, w, h, fill, stroke, title, sub, shape] of boxes) {
+      const style = { fill, stroke, "stroke-width": 2 };
+      if (shape === "doc") {
+        // document: wavy bottom edge
+        el("path", { ...style, d: `M${x} ${y}h${w}v${h - 10}q${-w / 4} 16 ${-w / 2} 0t${-w / 2} 0z` });
+      } else if (shape === "db") {
+        // database: cylinder
+        el("path", { ...style, d: `M${x} ${y + 10}a${w / 2} 10 0 0 1 ${w} 0v${h - 20}a${w / 2} 10 0 0 1 ${-w} 0z` });
+        el("path", { fill: "none", stroke, "stroke-width": 2, d: `M${x} ${y + 10}a${w / 2} 10 0 0 0 ${w} 0` });
+      } else {
+        el("rect", { ...style, x, y, width: w, height: h, rx: 14 });
+      }
+      el("text", { class: "title", x: x + w / 2, y: y + h / 2 - 4, "text-anchor": "middle" }, title);
+      el("text", { class: "sub", x: x + w / 2, y: y + h / 2 + 16, "text-anchor": "middle" }, sub);
+    }
+  </script>
+</svg>
+</body>
+</html>
