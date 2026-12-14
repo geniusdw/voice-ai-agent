@@ -33,8 +33,11 @@ The diagram's source is [docs/workflow.html](docs/workflow.html).
 ```
 VoiceAIAgent/
 ├── api/
-│   └── index.py              # MAIN FILE: creates the Flask app, registers all routes
+│   ├── index.py              # MAIN FILE: run locally (python api/index.py)
+│   ├── chat.py               # Vercel entry point for /api/chat
+│   └── health.py             # Vercel entry point for /api/health
 ├── backend/
+│   ├── app.py                # Creates the Flask app and registers all routes
 │   ├── config.py             # All settings (API key, models, limits, prompts, RAG)
 │   ├── routes/               # One file per type of request
 │   │   ├── chat.py           #   POST /api/chat   -> ask the LLM
@@ -91,7 +94,7 @@ VoiceAIAgent/
 │   └── workflow.html         # Source of the workflow diagram
 ├── .env.example
 ├── requirements.txt
-└── vercel.json               # Sends /api/* to api/index.py on Vercel
+└── vercel.json               # Bundles backend/ and data/ with each api/*.py function on Vercel
 ```
 
 **Request flow:** `routes/chat.py` -> `utils/validators.py` -> `services/llm_service.py` -> `rag/retriever.py` -> `plugins/<provider>.py`
@@ -146,6 +149,6 @@ Open http://127.0.0.1:5000 in Edge (most natural voices) or Chrome. No key yet? 
 2. Push this folder to a GitHub repo.
 3. On vercel.com: **Add New -> Project**, import the repo (no build settings needed).
 4. In **Settings -> Environment Variables**, add `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS`).
-5. Deploy. The site is served from `public/`, and `/api/*` runs `api/index.py`.
+5. Deploy. The site is served from `public/`, and each file in `api/` becomes its own URL (`api/chat.py` answers `/api/chat`). They all share the Flask app in `backend/app.py`.
 
 The server keeps no memory between requests: the browser sends the recent conversation with each message, which is what lets it run on serverless functions.

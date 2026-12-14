@@ -27,6 +27,7 @@ VOICE_RULES = (
 
 # ---- RAG (answers from your own documents) ----
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PUBLIC_DIR = os.path.join(ROOT_DIR, "public")
 KNOWLEDGE_DIR = os.path.join(ROOT_DIR, "knowledge")
 INDEX_PATH = os.path.join(ROOT_DIR, "data", "index.json")
 
